@@ -387,6 +387,7 @@
     const abl = lm.ablations;
     if (!abl || !Object.keys(abl).length) { placeholder("chart-ablation", "Ablation runs will appear after training."); return; }
     const labels = [], values = [], colors = [];
+    const base = abl.transformer && typeof abl.transformer.val_loss === "number" ? abl.transformer.val_loss : null;
     const pretty = {
       transformer: "Transformer",
       diff: "Diff",
@@ -398,7 +399,7 @@
     Object.entries(abl).forEach(([key, v]) => {
       if (v && typeof v.val_loss === "number") {
         labels.push(pretty[key] || key);
-        values.push(v.val_loss);
+        values.push(base === null ? v.val_loss : v.val_loss - base);
         colors.push(key === "diff" ? "rgba(37,99,235,.85)" : key === "transformer" ? "rgba(148,163,184,.85)" : "rgba(249,115,22,.75)");
       }
     });
@@ -409,7 +410,7 @@
       options: baseOptions({
         indexAxis: "y",
         scales: {
-          x: { grid: { color: C.grid }, border: { display: false }, ticks: { color: C.muted, font: { size: 11 } }, title: { display: true, text: "validation loss (lower is better)", color: C.muted, font: { size: 11 } } },
+          x: { grid: { color: C.grid }, border: { display: false }, ticks: { color: C.muted, font: { size: 11 } }, title: { display: true, text: "Δ validation loss vs Transformer (lower is better)", color: C.muted, font: { size: 11 } } },
           y: { grid: { display: false }, border: { display: false }, ticks: { color: C.muted, font: { size: 11 } } }
         }
       })
