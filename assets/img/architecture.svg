@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" width="1160" height="660" role="img" aria-label="Differential Transformer architecture diagram">
+
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#7a869c"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+  </marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#059669"/>
+  </marker>
+  <style>
+    .t { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #0b1220; }
+    .m { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #5a6478; }
+    .tiny { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #7a8498; }
+    .mono { font-family: "JetBrains Mono", Consolas, monospace; }
+  </style>
+</defs>
+
+<text x="30" y="28" class="tiny" font-size="10.5" font-weight="800" text-anchor="start" letter-spacing="2.2">OVERVIEW</text>
+<text x="30" y="50" class="t" font-size="16" font-weight="700" text-anchor="start">The macro architecture stays a decoder-only Transformer.</text>
+<text x="30" y="68" class="m" font-size="12.5" font-weight="500" text-anchor="start">The change is inside the attention block.</text>
+<rect x="30" y="88" width="98" height="46" rx="13" fill="#f8fafc" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
+<text x="79.0" y="109.0" class="t" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0b1220">Tokens</text>
+<text x="79.0" y="125.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">x₁ … xₙ</text>
+<rect x="168" y="88" width="132" height="46" rx="13" fill="#f8fafc" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
+<text x="234.0" y="109.0" class="t" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0b1220">Embedding</text>
+<text x="234.0" y="125.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">token + position</text>
+<rect x="350" y="88" width="246" height="46" rx="13" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2" opacity="1.0"/>
+<text x="473.0" y="109.0" class="t" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">N × Diff Transformer</text>
+<text x="473.0" y="125.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">attention + SwiGLU FFN</text>
+<rect x="646" y="88" width="146" height="46" rx="13" fill="#f8fafc" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
+<text x="719.0" y="116.0" class="t" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0b1220">Final RMSNorm</text>
+<rect x="832" y="88" width="122" height="46" rx="13" fill="#f8fafc" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
+<text x="893.0" y="116.0" class="t" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0b1220">LM head</text>
+<rect x="994" y="88" width="118" height="46" rx="13" fill="#f8fafc" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
+<text x="1053.0" y="116.0" class="t" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0b1220">logits</text>
+<line x1="128" y1="111.0" x2="164" y2="111.0" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<line x1="300" y1="111.0" x2="346" y2="111.0" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<line x1="596" y1="111.0" x2="642" y2="111.0" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<line x1="792" y1="111.0" x2="828" y2="111.0" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<line x1="954" y1="111.0" x2="990" y2="111.0" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<rect x="18" y="140" width="1124" height="502" rx="18" fill="#fbfcff" stroke="#d9e2f0" stroke-width="1.2" opacity="1.0" stroke-dasharray="2 0"/>
+<text x="40" y="170" class="tiny" font-size="10.5" font-weight="800" text-anchor="start" letter-spacing="2.2">INSIDE ONE LAYER</text>
+<text x="40" y="191" class="t" font-size="15" font-weight="700" text-anchor="start">Differential attention sub-layer (pre-RMSNorm residual layout)</text>
+<rect x="40" y="300" width="66" height="46" rx="13" fill="#f8fafc" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
+<text x="73.0" y="328.0" class="t" font-size="14" font-weight="700" text-anchor="middle" fill="#0b1220">X</text>
+<rect x="130" y="300" width="116" height="46" rx="13" fill="#f8fafc" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
+<text x="188.0" y="328.0" class="t" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0b1220">pre-RMSNorm</text>
+<line x1="106" y1="323" x2="126" y2="323" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<line x1="252" y1="323" x2="266" y2="323" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" stroke-linecap="round"/>
+<line x1="258" y1="237" x2="258" y2="409" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" stroke-linecap="round"/>
+<line x1="258" y1="237" x2="276" y2="237" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<line x1="258" y1="323" x2="276" y2="323" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<line x1="258" y1="409" x2="276" y2="409" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<rect x="280" y="211" width="180" height="52" rx="13" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2" opacity="1.0"/>
+<text x="370.0" y="235.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#1d4ed8">Q₁ / Q₂</text>
+<text x="370.0" y="251.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">X W_Q  ·  two sub-heads</text>
+<rect x="280" y="297" width="180" height="52" rx="13" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2" opacity="1.0"/>
+<text x="370.0" y="321.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#1d4ed8">K₁ / K₂</text>
+<text x="370.0" y="337.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">X W_K  ·  two sub-heads</text>
+<rect x="280" y="383" width="180" height="52" rx="13" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.2" opacity="1.0"/>
+<text x="370.0" y="407.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#c2410c">V</text>
+<text x="370.0" y="423.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">X W_V  ·  width 2d</text>
+<line x1="460" y1="237" x2="516" y2="235" stroke="#93c5fd" stroke-width="1.3" opacity="1.0" marker-end="url(#arrow-blue)" stroke-linecap="round"/>
+<line x1="460" y1="323" x2="516" y2="310" stroke="#fdba74" stroke-width="1.3" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<line x1="460" y1="409" x2="736" y2="409" stroke="#fdba74" stroke-width="1.3" opacity="1.0" stroke-linecap="round"/>
+<path d="M 736 409 L 736 354 L 786 354" fill="none" stroke="#fdba74" stroke-width="1.3" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="520" y="185" width="230" height="165" rx="15" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
+<text x="635.0" y="272.5" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#0b1220"></text>
+<text x="540" y="208" class="t" font-size="12.5" font-weight="750" text-anchor="start">two softmax maps</text>
+<text x="540" y="238" class="t" font-size="10.5" font-weight="550" text-anchor="start" fill="#1d4ed8">A₁ = softmax(Q₁K₁ᵀ/√d)</text>
+<text x="540" y="318" class="t" font-size="10.5" font-weight="550" text-anchor="start" fill="#c2410c">A₂ = softmax(Q₂K₂ᵀ/√d)</text>
+<rect x="654.00" y="214.00" width="8.00" height="8.00" rx="1.4" fill="rgb(201,224,250)"/>
+<rect x="663.20" y="214.00" width="8.00" height="8.00" rx="1.4" fill="rgb(158,200,245)"/>
+<rect x="672.40" y="214.00" width="8.00" height="8.00" rx="1.4" fill="rgb(183,214,248)"/>
+<rect x="681.60" y="214.00" width="8.00" height="8.00" rx="1.4" fill="rgb(150,195,244)"/>
+<rect x="690.80" y="214.00" width="8.00" height="8.00" rx="1.4" fill="rgb(147,193,243)"/>
+<rect x="654.00" y="223.20" width="8.00" height="8.00" rx="1.4" fill="rgb(225,238,253)"/>
+<rect x="663.20" y="223.20" width="8.00" height="8.00" rx="1.4" fill="rgb(233,242,254)"/>
+<rect x="672.40" y="223.20" width="8.00" height="8.00" rx="1.4" fill="rgb(117,177,239)"/>
+<rect x="681.60" y="223.20" width="8.00" height="8.00" rx="1.4" fill="rgb(198,223,250)"/>
+<rect x="690.80" y="223.20" width="8.00" height="8.00" rx="1.4" fill="rgb(202,225,250)"/>
+<rect x="654.00" y="232.40" width="8.00" height="8.00" rx="1.4" fill="rgb(95,164,237)"/>
+<rect x="663.20" y="232.40" width="8.00" height="8.00" rx="1.4" fill="rgb(169,206,246)"/>
+<rect x="672.40" y="232.40" width="8.00" height="8.00" rx="1.4" fill="rgb(117,177,239)"/>
+<rect x="681.60" y="232.40" width="8.00" height="8.00" rx="1.4" fill="rgb(168,205,246)"/>
+<rect x="690.80" y="232.40" width="8.00" height="8.00" rx="1.4" fill="rgb(145,192,243)"/>
+<rect x="654.00" y="241.60" width="8.00" height="8.00" rx="1.4" fill="rgb(213,231,252)"/>
+<rect x="663.20" y="241.60" width="8.00" height="8.00" rx="1.4" fill="rgb(146,193,243)"/>
+<rect x="672.40" y="241.60" width="8.00" height="8.00" rx="1.4" fill="rgb(113,174,239)"/>
+<rect x="681.60" y="241.60" width="8.00" height="8.00" rx="1.4" fill="rgb(161,202,245)"/>
+<rect x="690.80" y="241.60" width="8.00" height="8.00" rx="1.4" fill="rgb(131,184,241)"/>
+<rect x="654.00" y="250.80" width="8.00" height="8.00" rx="1.4" fill="rgb(141,190,242)"/>
+<rect x="663.20" y="250.80" width="8.00" height="8.00" rx="1.4" fill="rgb(226,238,253)"/>
+<rect x="672.40" y="250.80" width="8.00" height="8.00" rx="1.4" fill="rgb(128,183,241)"/>
+<rect x="681.60" y="250.80" width="8.00" height="8.00" rx="1.4" fill="rgb(152,196,244)"/>
+<rect x="690.80" y="250.80" width="8.00" height="8.00" rx="1.4" fill="rgb(192,219,249)"/>
+<rect x="654.00" y="294.00" width="8.00" height="8.00" rx="1.4" fill="rgb(255,216,186)"/>
+<rect x="663.20" y="294.00" width="8.00" height="8.00" rx="1.4" fill="rgb(255,232,213)"/>
+<rect x="672.40" y="294.00" width="8.00" height="8.00" rx="1.4" fill="rgb(255,186,133)"/>
+<rect x="681.60" y="294.00" width="8.00" height="8.00" rx="1.4" fill="rgb(255,239,226)"/>
+<rect x="690.80" y="294.00" width="8.00" height="8.00" rx="1.4" fill="rgb(255,196,152)"/>
+<rect x="654.00" y="303.20" width="8.00" height="8.00" rx="1.4" fill="rgb(255,212,179)"/>
+<rect x="663.20" y="303.20" width="8.00" height="8.00" rx="1.4" fill="rgb(255,240,228)"/>
+<rect x="672.40" y="303.20" width="8.00" height="8.00" rx="1.4" fill="rgb(255,199,156)"/>
+<rect x="681.60" y="303.20" width="8.00" height="8.00" rx="1.4" fill="rgb(255,242,232)"/>
+<rect x="690.80" y="303.20" width="8.00" height="8.00" rx="1.4" fill="rgb(255,206,168)"/>
+<rect x="654.00" y="312.40" width="8.00" height="8.00" rx="1.4" fill="rgb(255,239,226)"/>
+<rect x="663.20" y="312.40" width="8.00" height="8.00" rx="1.4" fill="rgb(255,237,223)"/>
+<rect x="672.40" y="312.40" width="8.00" height="8.00" rx="1.4" fill="rgb(255,206,170)"/>
+<rect x="681.60" y="312.40" width="8.00" height="8.00" rx="1.4" fill="rgb(255,169,105)"/>
+<rect x="690.80" y="312.40" width="8.00" height="8.00" rx="1.4" fill="rgb(255,234,218)"/>
+<rect x="654.00" y="321.60" width="8.00" height="8.00" rx="1.4" fill="rgb(255,225,202)"/>
+<rect x="663.20" y="321.60" width="8.00" height="8.00" rx="1.4" fill="rgb(255,188,137)"/>
+<rect x="672.40" y="321.60" width="8.00" height="8.00" rx="1.4" fill="rgb(255,158,86)"/>
+<rect x="681.60" y="321.60" width="8.00" height="8.00" rx="1.4" fill="rgb(255,192,145)"/>
+<rect x="690.80" y="321.60" width="8.00" height="8.00" rx="1.4" fill="rgb(255,209,174)"/>
+<rect x="654.00" y="330.80" width="8.00" height="8.00" rx="1.4" fill="rgb(255,156,81)"/>
+<rect x="663.20" y="330.80" width="8.00" height="8.00" rx="1.4" fill="rgb(255,241,230)"/>
+<rect x="672.40" y="330.80" width="8.00" height="8.00" rx="1.4" fill="rgb(255,167,100)"/>
+<rect x="681.60" y="330.80" width="8.00" height="8.00" rx="1.4" fill="rgb(255,219,191)"/>
+<rect x="690.80" y="330.80" width="8.00" height="8.00" rx="1.4" fill="rgb(255,232,214)"/>
+<rect x="790" y="210" width="172" height="96" rx="15" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" opacity="1.0"/>
+<text x="876.0" y="263.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#0b1220"></text>
+<text x="876" y="236" class="t" font-size="14" font-weight="750" text-anchor="middle" fill="#047857">A₁ − λ A₂</text>
+<text x="876" y="258" class="mono" font-size="8.8" font-weight="500" text-anchor="middle" fill="#047857">λ = exp(λq1·λk1)</text>
+<text x="876" y="272" class="mono" font-size="8.8" font-weight="500" text-anchor="middle" fill="#047857">  − exp(λq2·λk2) + λinit</text>
+<text x="876" y="292" class="tiny" font-size="8.8" font-weight="500" text-anchor="middle">learnable, shared by all heads</text>
+<line x1="750" y1="262" x2="786" y2="255" stroke="#6ee7b7" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow-green)" stroke-linecap="round"/>
+<rect x="790" y="330" width="172" height="48" rx="13" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
+<text x="876.0" y="352.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#0b1220">⊗ V</text>
+<text x="876.0" y="368.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">value width 2d</text>
+<line x1="876" y1="306" x2="876" y2="326" stroke="#6ee7b7" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow-green)" stroke-linecap="round"/>
+<rect x="790" y="398" width="172" height="44" rx="13" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
+<text x="876.0" y="425.0" class="t" font-size="12" font-weight="700" text-anchor="middle" fill="#0b1220">head-wise RMSNorm</text>
+<rect x="790" y="458" width="172" height="44" rx="13" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
+<text x="876.0" y="485.0" class="t" font-size="12" font-weight="700" text-anchor="middle" fill="#0b1220">× (1 − λinit)</text>
+<rect x="790" y="518" width="172" height="44" rx="13" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
+<text x="876.0" y="545.0" class="t" font-size="12" font-weight="700" text-anchor="middle" fill="#0b1220">Concat → W_O</text>
+<line x1="876" y1="378" x2="876" y2="392" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<line x1="876" y1="442" x2="876" y2="452" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<line x1="876" y1="502" x2="876" y2="512" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<text x="876" y="592" class="m" font-size="11" font-weight="600" text-anchor="middle">→ + residual</text>
+<text x="876" y="608" class="tiny" font-size="9.5" font-weight="500" text-anchor="middle">→ SwiGLU FFN → + residual</text>
+<rect x="40" y="474" width="430" height="112" rx="14" fill="#ffffff" stroke="#e5ebf5" stroke-width="1.2" opacity="1.0"/>
+<text x="58" y="498" class="t" font-size="12.5" font-weight="750" text-anchor="start">Why half the heads?</text>
+<text x="58" y="519" class="m" font-size="10.5" font-weight="500" text-anchor="start">Baseline: 2h heads, one map each.</text>
+<text x="58" y="537" class="m" font-size="10.5" font-weight="500" text-anchor="start">Diff: h heads, two maps per head.</text>
+<text x="58" y="555" class="m" font-size="10.5" font-weight="500" text-anchor="start">h differential heads ↔ 2h sub-heads; V is width 2d.</text>
+<text x="58" y="573" class="m" font-size="10.5" font-weight="500" text-anchor="start">Parameters and FLOPs stay matched.</text>
+<text x="40" y="620" class="tiny" font-size="9.5" font-weight="500" text-anchor="start">Maps are illustrative; the actual training uses RMSNorm, RoPE, no bias, causal masks and SwiGLU.</text>
+</svg>
