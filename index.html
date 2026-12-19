@@ -612,10 +612,10 @@ python code/analyze_lm.py --ckpt experiments/lm/lm_tf_s1/final.pt \
 
         <div class="chart-card reveal">
           <div class="chart-head">
-            <div><div class="chart-title">Ablations</div><div class="chart-sub">validation loss at matched 6k-step checkpoint</div></div>
+            <div><div class="chart-title">Ablations</div><div class="chart-sub">Δ validation loss vs Transformer · matched 6k-step checkpoint</div></div>
           </div>
           <div class="chart-wrap"><canvas id="chart-ablation"></canvas></div>
-          <div class="chart-note">We vary the head-wise normalization and λ initialisation. The paper reports a similar ablation at 1.4B parameters.</div>
+          <div class="chart-note">Lower is better. We vary the head-wise normalization and λ initialisation. The paper reports a similar ablation at 1.4B parameters.</div>
         </div>
 
         <div class="chart-card reveal d1">
