@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Differential Transformer — Amplify the signal, cancel the noise</title>
+  <meta name="description" content="An independent, interactive companion to Differential Transformer (ICLR 2025): method walkthrough, small-scale reproduction, attention playground and analysis.">
+  <meta name="theme-color" content="#060b16">
+  <link rel="canonical" href="https://akawrzzby.github.io/differential-transformer-page/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Differential Transformer — Amplify the signal, cancel the noise">
+  <meta property="og:description" content="An independent, interactive companion to Differential Transformer (ICLR 2025): method walkthrough, small-scale reproduction, attention playground and analysis.">
+  <meta property="og:url" content="https://akawrzzby.github.io/differential-transformer-page/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M18 44 32 18l14 26' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <!-- ============================ NAV ============================ -->
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="Back to top">
+        <span class="brand-mark">Δ</span>
+        <span>Differential Transformer</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#idea">Idea</a>
+        <a href="#method">Method</a>
+        <a href="#playground">Playground</a>
+        <a href="#reproduction">Reproduction</a>
+        <a href="#results">Results</a>
+        <a href="#citation">Citation</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="ghost" href="https://arxiv.org/abs/2410.05258" target="_blank" rel="noopener">Paper</a>
+        <a class="primary" href="https://github.com/microsoft/unilm/tree/master/Diff-Transformer" target="_blank" rel="noopener">Code</a>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ HERO ============================ -->
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="dot"></span> ICLR 2025 · Oral</div>
+        <h1><span class="grad">Differential</span><br>Transformer</h1>
+        <p class="hero-sub">Amplify what matters.<br><strong>Cancel the common-mode noise</strong> in attention.</p>
+        <div class="hero-authors">
+          <span>Tianzhu Ye*</span><span>Li Dong*</span><span>Yuqing Xia*</span><span>Yutao Sun*</span>
+          <span>Yi Zhu</span><span>Gao Huang†</span><span>Furu Wei‡</span>
+        </div>
+        <div class="hero-affil">Tsinghua University · Microsoft Research &nbsp;·&nbsp; * equal contribution &nbsp;·&nbsp; † ‡ corresponding authors</div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://arxiv.org/abs/2410.05258" target="_blank" rel="noopener">
+            Read the paper
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#playground">
+            Play with attention
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#reproduction">Our reproduction</a>
+        </div>
+        <div class="hero-tags">
+          <span class="tag">Two softmax maps</span>
+          <span class="tag">Same parameter budget</span>
+          <span class="tag">Interactive real-data demos</span>
+          <span class="tag">Small-scale reproduction</span>
+        </div>
+        <a class="scroll-hint" href="#idea">
+          <span>Scroll to the idea</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16M6 14l6 6 6-6"/></svg>
+        </a>
+      </div>
+
+      <div class="hero-visual">
+        <div class="visual-card">
+          <div class="visual-head">
+            <div class="visual-title">Attention, <span>de-noised</span></div>
+            <div class="visual-title" style="color:rgba(255,255,255,.4);font-weight:600">live illustration</div>
+          </div>
+          <canvas id="hero-canvas" aria-label="Animated illustration: two noisy attention maps are subtracted to reveal a sharp signal"></canvas>
+          <div class="visual-legend">
+            <span><i style="background:#60a5fa"></i>A<sub>1</sub> = signal + common noise</span>
+            <span><i style="background:#fdba74"></i>A<sub>2</sub> = common noise</span>
+            <span><i style="background:#34d399"></i>A<sub>1</sub> − λ A<sub>2</sub></span>
+          </div>
+          <div class="visual-foot">
+            <span>Illustrative toy model of common-mode cancellation</span>
+            <span>λ = learned scale</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ TLDR ============================ -->
+  <div class="tldr">
+    <div class="container">
+      <div class="tldr-grid reveal">
+        <div class="tldr-item">
+          <div class="tldr-k">The trick</div>
+          <div class="tldr-v">Subtract two softmax attention maps. Common-mode noise cancels; the useful signal survives.</div>
+        </div>
+        <div class="tldr-item">
+          <div class="tldr-k">The budget</div>
+          <div class="tldr-v">Half the heads, two maps per head. Similar parameters, similar FLOPs — not a bigger model.</div>
+        </div>
+        <div class="tldr-item">
+          <div class="tldr-k">This page</div>
+          <div class="tldr-v">A 30M-parameter LM comparison on WikiText-103, a 3.2M-parameter synthetic retrieval probe, and real attention maps you can play with.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ IDEA ============================ -->
+  <section class="section white" id="idea">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="kicker">Motivation</div>
+        <h2 class="section-title">Softmax has to spend its whole budget.</h2>
+        <p class="section-sub">Every attention row sums to one. In a long context, <strong>irrelevant tokens still receive mass</strong>. The paper calls this attention noise, and asks a deceptively simple question: what if the noise is something we can subtract?</p>
+      </div>
+
+      <div class="split">
+        <div class="prose reveal">
+          <p>Standard self-attention computes one softmax map per head and uses it to mix values. When the context is long, the map spreads across tokens that carry no information for the current prediction. A larger model can learn to sharpen the map, but the softmax normalization still guarantees that some mass goes somewhere.</p>
+          <p>The Differential Transformer does not try to sparsify one map. It computes <strong>two</strong> softmax maps from two query/key projections and subtracts one from the other:</p>
+          <div class="eq-card" style="margin:18px 0 20px">
+            <div class="eq-label">The whole idea in one line</div>
+            <div>\[
+              \begin{aligned}
+              \operatorname{DiffAttn}(X)
+              &= \Bigl(\operatorname{softmax}(Q_1K_1^\top/\sqrt{d})\\
+              &\quad-\lambda\,\operatorname{softmax}(Q_2K_2^\top/\sqrt{d})\Bigr)V
+              \end{aligned}
+            \]</div>
+            <p>The subtraction cancels components that appear in both maps. What is useful and unique to the first map is amplified. It is the same idea as a differential amplifier: take two signals that share a common-mode noise, and subtract.</p>
+          </div>
+          <p>If that sounds like a noise-cancelling headphone for attention, that is exactly the analogy the authors use. The map is no longer a probability distribution — it can contain negative values, and its rows do not need to sum to one. That is the point.</p>
+        </div>
+
+        <div class="reveal d1">
+          <div class="figure-card" style="margin-bottom:18px">
+            <div class="analogy" style="display:grid;grid-template-columns:1fr;gap:12px">
+              <div style="background:#f5f8ff;border-radius:14px;padding:16px 18px;border:1px solid rgba(37,99,235,.12)">
+                <div style="font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#2563eb;margin-bottom:6px">Signal + common noise</div>
+                <div style="font-family:var(--mono);font-size:.95rem;color:#162033">A<sub>1</sub> = s + n</div>
+              </div>
+              <div style="background:#fff7f0;border-radius:14px;padding:16px 18px;border:1px solid rgba(249,115,22,.14)">
+                <div style="font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#ea580c;margin-bottom:6px">The same noise</div>
+                <div style="font-family:var(--mono);font-size:.95rem;color:#162033">A<sub>2</sub> = n</div>
+              </div>
+              <div style="background:#f0fdf8;border-radius:14px;padding:16px 18px;border:1px solid rgba(16,185,129,.16)">
+                <div style="font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#059669;margin-bottom:6px">What remains</div>
+                <div style="font-family:var(--mono);font-size:.95rem;color:#162033">A<sub>1</sub> − λ A<sub>2</sub> ≈ s</div>
+              </div>
+            </div>
+            <div class="figcap"><strong>Why λ?</strong> The two maps need not share noise at exactly the same scale. A learnable λ lets the model decide how much of the second map to subtract.</div>
+          </div>
+          <div class="notes">
+            <div class="note orange">
+              <div class="note-icon">!</div>
+              <div><h4>Not a sparsity trick</h4><p>The operation is architectural. There is no hard top-k, no threshold, and no extra sparsity loss.</p></div>
+            </div>
+            <div class="note green">
+              <div class="note-icon">↺</div>
+              <div><h4>It still trains like attention</h4><p>The authors analyse the gradient and argue its magnitude stays comparable to softmax attention, so similar hyperparameters can be reused.</p></div>
+            </div>
+            <div class="note">
+              <div class="note-icon">i</div>
+              <div><h4>Why two maps, not one?</h4><p>With one map, every token must receive some probability. The second map gives the model a way to estimate the noise and remove it.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ METHOD ============================ -->
+  <section class="section alt" id="method">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="kicker">Method</div>
+        <h2 class="section-title">One head, two views, one subtraction.</h2>
+        <p class="section-sub">The macro architecture stays Transformer. The change lives inside the attention block: paired query/key projections, a shared learnable λ, head-wise normalization, and a head count chosen to keep the budget honest.</p>
+      </div>
+
+      <div class="figure-card reveal" style="margin-bottom:22px">
+        <img src="assets/img/architecture.svg" alt="Differential Transformer architecture: token embeddings flow through stacked blocks with pre-RMSNorm, paired Q/K projections, two softmax maps, learnable lambda subtraction, head-wise RMSNorm, SwiGLU FFN, and final RMSNorm plus LM head.">
+        <div class="figcap"><strong>Architecture, redrawn.</strong> Each layer follows the LLaMA-style pre-RMSNorm residual layout. Inside attention, each head computes two maps and subtracts them before mixing values. This diagram is original to this page, not a copy of the paper figure.</div>
+      </div>
+
+      <div class="split" style="margin-bottom:36px">
+        <div class="reveal">
+          <div class="eq-card">
+            <div class="eq-label">Projections and two maps</div>
+            <div>\[
+              \begin{aligned}
+              [Q_1;Q_2] &= XW_Q,\\
+              [K_1;K_2] &= XW_K,\\
+              V &= XW_V
+              \end{aligned}
+            \]</div>
+            <div>\[
+              A_1=\operatorname{softmax}\!\left(\frac{Q_1K_1^\top}{\sqrt d}\right),\qquad
+              A_2=\operatorname{softmax}\!\left(\frac{Q_2K_2^\top}{\sqrt d}\right)
+            \]</div>
+            <p>The query and key projections produce two sub-heads of width d. The value projection produces width 2d, so each differential head still writes the same total number of channels as two baseline heads.</p>
+          </div>
+          <div class="eq-card" style="margin-top:16px">
+            <div class="eq-label">Lambda is reparameterized, not learned raw</div>
+            <div>\[
+              \lambda=\exp(\lambda_{q1}\!\cdot\!\lambda_{k1})
+              -\exp(\lambda_{q2}\!\cdot\!\lambda_{k2})
+              +\lambda_{\text{init}}
+            \]</div>
+            <p>Each layer has one shared λ and four learnable vectors of length d. The exponential form keeps the two terms positive and gives the optimization a smooth path. The default initialization is</p>
+            <div>\[
+              \lambda_{\text{init}}=0.8-0.6e^{-0.3(l-1)},\qquad l=1,\ldots,L
+            \]</div>
+            <p>So the first layer starts near 0.2 and deeper layers move toward 0.8. The authors find the model fairly robust to this choice.</p>
+          </div>
+        </div>
+
+        <div class="reveal d1">
+          <div class="notes">
+            <div class="note">
+              <div class="note-icon">1</div>
+              <div><h4>Paired sub-heads</h4><p>The Q and K weights are shaped as two sub-heads. Each differential head subtracts the second map from the first; the same value vector is used for both.</p></div>
+            </div>
+            <div class="note orange">
+              <div class="note-icon">2</div>
+              <div><h4>Half the heads</h4><p>To keep parameters and FLOPs equal to a Transformer with 2h heads, the Diff Transformer uses h differential heads. Each has two sub-heads, so the total number of attention maps is unchanged.</p></div>
+            </div>
+            <div class="note green">
+              <div class="note-icon">3</div>
+              <div><h4>Head-wise RMSNorm</h4><p>After subtraction, each head is normalized on its own (the paper calls this GroupNorm). The scale (1 − λ<sub>init</sub>) aligns the residual magnitude with a standard attention block.</p></div>
+            </div>
+            <div class="note">
+              <div class="note-icon">4</div>
+              <div><h4>Then the usual</h4><p>SwiGLU feed-forward, residual connections, pre-RMSNorm, RoPE, no bias, and a causal mask. The block is otherwise a standard decoder layer.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card reveal">
+          <div class="label">Baseline Transformer</div>
+          <div class="num">12 heads</div>
+          <p style="margin-top:8px">each of width 32 · one softmax map per head · 29,920,512 parameters.</p>
+        </div>
+        <div class="card tint-blue reveal d1">
+          <div class="label">Differential Transformer</div>
+          <div class="num accent">6 heads</div>
+          <p style="margin-top:8px">each with two sub-heads of width 32 · value width 64 · 29,921,664 parameters.</p>
+        </div>
+      </div>
+      <div class="table-caption" style="margin-top:8px;max-width:760px">Parameter counts are from our 6-layer, 384-hidden small GPT. The two configurations match to within 0.004%. In the paper’s setting, 16 baseline heads correspond to 8 differential heads; our 12-to-6 split follows the same rule.</div>
+
+      <div class="grid grid-2" style="margin-top:22px">
+        <div class="chart-card reveal">
+          <div class="chart-head">
+            <div><div class="chart-title">Initialisation schedule</div><div class="chart-sub">default λ<sub>init</sub> across depth</div></div>
+          </div>
+          <div class="chart-wrap short"><canvas id="chart-lambda-init"></canvas></div>
+          <div class="chart-note">The first layer starts at 0.2, the last approaches 0.8. Deeper layers subtract more of the second map.</div>
+        </div>
+        <div class="chart-card reveal d1">
+          <div class="chart-head">
+            <div><div class="chart-title">Learned λ by layer</div><div class="chart-sub">from our Diff Transformer after training</div></div>
+          </div>
+          <div class="chart-wrap short"><canvas id="chart-lambda-learned"></canvas></div>
+          <div class="chart-note" id="lambda-learned-note">Loading learned values from the reproduction…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ PLAYGROUND ============================ -->
+  <section class="section playground" id="playground">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="kicker">Interactive</div>
+        <h2 class="section-title">Watch the noise cancel.</h2>
+        <p class="section-sub">These are <strong>real attention maps</strong> from the small retrieval models we trained. Pick an example, switch models, choose a layer and head, and drag λ. The bars show attention from the query position over every token in the context.</p>
+      </div>
+
+      <div class="pg-shell">
+        <aside class="pg-controls reveal" aria-label="Playground controls">
+          <div class="pg-group">
+            <h4>Example</h4>
+            <select id="pg-example" class="pg-select"></select>
+          </div>
+          <div class="pg-group">
+            <h4>Model</h4>
+            <div class="pg-tabs" id="pg-model-tabs" role="tablist" aria-label="Model">
+              <button class="pg-tab active" data-model="diff" role="tab" aria-selected="true">Diff Transformer</button>
+              <button class="pg-tab" data-model="transformer" role="tab" aria-selected="false">Transformer</button>
+            </div>
+            <div class="pg-hint">Both models were trained from scratch on the same synthetic task with matched budgets.</div>
+          </div>
+          <div class="pg-group">
+            <h4>Layer</h4>
+            <select id="pg-layer" class="pg-select"></select>
+          </div>
+          <div class="pg-group">
+            <h4>Head</h4>
+            <select id="pg-head" class="pg-select"></select>
+          </div>
+          <div class="pg-group" id="pg-lambda-group">
+            <div class="pg-row"><div class="pg-label">λ (subtraction weight)</div><div class="pg-val" id="pg-lambda-val">0.20</div></div>
+            <input type="range" id="pg-lambda" class="pg-slider" min="0" max="1.2" step="0.01" value="0.20">
+            <div class="pg-row" style="margin-top:2px;margin-bottom:0">
+              <div class="pg-hint">Learned λ: <span id="pg-lambda-learned">—</span></div>
+              <button class="btn btn-soft btn-sm" id="pg-lambda-reset" type="button">Reset to learned</button>
+            </div>
+          </div>
+          <div class="pg-group" style="border-top:1px solid var(--line);padding-top:14px">
+            <div class="pg-hint" id="pg-status">Loading real attention maps…</div>
+          </div>
+        </aside>
+
+        <div class="pg-stage">
+          <div class="pg-panel reveal">
+            <div class="pg-panel-head">
+              <div class="pg-panel-title">Context</div>
+              <div class="pg-legend">
+                <span><i style="background:#e8f1ff;border:1px solid #bfdbfe"></i>key</span>
+                <span><i style="background:#fff0e3;border:1px solid #fed7aa"></i>value</span>
+                <span><i style="background:#e7fbf3;border:1px solid #a7f3d0"></i>query</span>
+                <span><i style="background:#e8f1ff;border:2px solid #3b82f6"></i>matched key</span>
+                <span><i style="background:transparent;border:2px solid #f97316"></i>answer</span>
+              </div>
+            </div>
+            <div class="token-strip" id="pg-tokens" aria-label="Token sequence"></div>
+            <div class="pg-note" style="margin-top:10px">The query is the last token. The target value sits right after the matching key; orange marks the answer position, green marks the query key.</div>
+          </div>
+
+          <div class="pg-panel reveal d1">
+            <div class="pg-panel-head">
+              <div class="pg-panel-title">Attention from the query position</div>
+              <div class="pg-legend">
+                <span><i style="background:#60a5fa"></i>A<sub>1</sub></span>
+                <span><i style="background:#fdba74"></i>A<sub>2</sub></span>
+                <span><i style="background:#059669"></i>A<sub>1</sub> − λA<sub>2</sub></span>
+              </div>
+            </div>
+            <div class="attention-board" id="pg-board">
+              <div class="pg-empty">Loading…</div>
+            </div>
+            <div class="pg-note" style="margin-top:8px">Bars are per-token attention weights at the final position. For the Diff model, the green row is computed in your browser from the two stored maps and your λ value.</div>
+          </div>
+
+          <div class="pg-metrics reveal d2">
+            <div class="metric">
+              <div class="k">Answer mass</div>
+              <div class="v orange" id="pg-metric-answer">—</div>
+              <div class="sub">weight on the correct value</div>
+            </div>
+            <div class="metric">
+              <div class="k">Key mass</div>
+              <div class="v blue" id="pg-metric-key">—</div>
+              <div class="sub">weight on the earlier query key</div>
+            </div>
+            <div class="metric">
+              <div class="k">Other mass</div>
+              <div class="v" id="pg-metric-other">—</div>
+              <div class="sub">everything else (noise)</div>
+            </div>
+            <div class="metric">
+              <div class="k">Row total</div>
+              <div class="v green" id="pg-metric-total">—</div>
+              <div class="sub">A<sub>1</sub>−λA<sub>2</sub> sums to 1−λ</div>
+            </div>
+          </div>
+
+          <div class="pg-panel reveal d3">
+            <div class="pg-panel-head">
+              <div class="pg-panel-title">How to read this</div>
+            </div>
+            <div class="pg-note" style="color:#475569">
+              A standard softmax row must put mass on every token. A differential row is allowed to put <em>negative</em> mass on a token and still keep the relevant one sharp. Switch to the baseline tab to compare the two models on the same context. The λ slider recomputes the difference from the stored A<sub>1</sub> and A<sub>2</sub>, so bars can change sign (negative bars are shown in red and with their absolute height). Hover any bar to see its token and value.
+              In our small retrieval model, Diff often learns a near-cancelling, signed map; raw answer mass is therefore not a reliable ranking signal. Use this playground to inspect the arithmetic, not as a leaderboard. The example opens at the layer/head with the strongest answer weight for the selected model.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card reveal" style="margin-top:22px">
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">Watch the mechanism</div>
+            <div class="chart-sub">real attention from the 8-pair example · λ sweeps from 0 to 1</div>
+          </div>
+        </div>
+        <video controls muted loop playsinline poster="assets/img/attention-video-poster.png" style="width:100%;border-radius:14px;border:1px solid var(--line);background:#07101f;display:block">
+          <source src="assets/video/attention-demo.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+        <div class="chart-note">A 10-second loop generated from the exported real attention maps (layer 1, head 2, learned λ = 0.54). The answer value is highlighted in orange and the matched key in blue. The interactive version above lets you change the example, layer, head and λ.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ REPRODUCTION ============================ -->
+  <section class="section white" id="reproduction">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="kicker">Reproduction</div>
+        <h2 class="section-title">Small models, same question.</h2>
+        <p class="section-sub">The paper’s headline results are at 3B parameters and up to 1T tokens. We cannot afford that, so we built a controlled <strong>30M-parameter pair</strong> and asked a narrower question: does the differential mechanism behave the way the story says?</p>
+      </div>
+
+      <div class="grid grid-4" style="margin-bottom:20px">
+        <div class="stat-card reveal">
+          <div class="stat-val blue" id="stat-params">29.9M</div>
+          <div class="stat-lab">parameters per model</div>
+          <div class="stat-sub">matched to 0.004%</div>
+        </div>
+        <div class="stat-card reveal d1">
+          <div class="stat-val" id="stat-tokens">98M</div>
+          <div class="stat-lab">LM training tokens</div>
+          <div class="stat-sub">WikiText-103 · 512 context</div>
+        </div>
+        <div class="stat-card reveal d2">
+          <div class="stat-val orange" id="stat-retrieval">64</div>
+          <div class="stat-lab">max pairs at test</div>
+          <div class="stat-sub">synthetic key–value task</div>
+        </div>
+        <div class="stat-card reveal d3">
+          <div class="stat-val green" id="stat-gpu">1× L40</div>
+          <div class="stat-lab">GPU used</div>
+          <div class="stat-sub">single-card budget</div>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="table-wrap">
+          <table class="data" aria-label="Reproduction setup">
+            <thead>
+              <tr><th>Component</th><th>Our small-scale reproduction</th><th>Paper</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Backbone</strong></td>
+                <td>6 layers · 384 hidden · SwiGLU · pre-RMSNorm · RoPE · tied embeddings</td>
+                <td>LLaMA-style decoder, 830M–13B in the scaling study</td>
+              </tr>
+              <tr>
+                <td><strong>Attention budget</strong></td>
+                <td>Baseline 12 heads × 32; Diff 6 differential heads (two 32-dim sub-heads, 64-dim value)</td>
+                <td>Transformer 2h heads; Diff h heads; same head dimension d</td>
+              </tr>
+              <tr>
+                <td><strong>Retrieval model</strong></td>
+                <td>4 layers · 256 hidden · 16 baseline / 8 differential heads · 3.25M parameters</td>
+                <td>3B language models evaluated on retrieval</td>
+              </tr>
+              <tr>
+                <td><strong>Language data</strong></td>
+                <td>WikiText-103 raw, GPT-2 BPE, 118.5M train tokens, 512 context</td>
+                <td>Up to 1T tokens, 4K context; 64K length extension</td>
+              </tr>
+              <tr>
+                <td><strong>Optimization</strong></td>
+                <td>AdamW · cosine LR · batch 16×512 · 12k steps · 1× L40</td>
+                <td>AdamW · large-scale batch · thousands of GPUs</td>
+              </tr>
+              <tr>
+                <td><strong>Supplementary task</strong></td>
+                <td>Key–value retrieval · 64 keys / 64 values · curriculum 2–64 pairs · 3 seeds</td>
+                <td>Needle-in-a-haystack at 4K–64K; 3B model</td>
+              </tr>
+              <tr>
+                <td><strong>Analysis</strong></td>
+                <td>Validation loss, position NLL, attention entropy, answer/key/noise mass, activation outliers, λ dynamics, ablations</td>
+                <td>Scaling laws, long-context NLL, retrieval, ICL, hallucination, outliers, ablations</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-caption"><strong>Scope note.</strong> We did not attempt downstream zero-shot evaluation, 64K context extension, in-context learning, or hallucination benchmarks. Those require model scale and evaluation infrastructure far beyond a course project; we focus on the mechanism and on measurements that a small model can make honestly.</div>
+      </div>
+
+      <div class="repro-grid reveal" style="margin-top:22px">
+        <div class="chart-card">
+          <div class="chart-head">
+            <div><div class="chart-title">What the checkpoints let us measure</div><div class="chart-sub">all figures in this page come from our runs</div></div>
+          </div>
+          <div class="repro-list">
+            <div class="repro-item"><div class="idx">1</div><div><h4>Language modelling</h4><p>Train baseline and Diff Transformer from the same init distribution, data order, and token budget; compare validation loss and position-wise NLL.</p></div></div>
+            <div class="repro-item"><div class="idx">2</div><div><h4>Retrieval under distractors</h4><p>Train both models on a synthetic key–value retrieval task with a length curriculum; measure accuracy as the number of pairs grows.</p></div></div>
+            <div class="repro-item"><div class="idx">3</div><div><h4>Mechanism probes</h4><p>Export attention maps at the query token, compute mass on the answer/key/other tokens, and inspect pre-softmax outliers and learned λ.</p></div></div>
+          </div>
+        </div>
+        <div class="citation-box">
+          <div class="kicker" style="margin-bottom:10px">Code</div>
+          <p class="footnote" style="margin:0 0 12px">The full pipeline — model, training, retrieval task, analysis, and the data behind these figures — is included in the course submission and in the <a href="https://github.com/akawrzzby/differential-transformer-page" target="_blank" rel="noopener" style="color:var(--blue)">public repository</a>.</p>
+          <div class="code-block" aria-label="Reproduction commands">
+<span class="c"># reproduce the small-scale pair</span>
+python code/prepare_wikitext_chunked.py \
+  --dataset wikitext-103-raw-v1 --out_dir data
+python code/train_lm.py --run_name lm_tf_s1 --model transformer \
+  --use_subln 0 --n_head 12 --n_layer 6 --n_embd 384
+python code/train_lm.py --run_name lm_diff_s1 --model diff \
+  --use_subln 1 --n_head 12 --n_layer 6 --n_embd 384
+
+<span class="c"># synthetic retrieval (64 keys / 64 values, 16/8 heads)</span>
+python code/train_retrieval.py --run_name ret_v2_tf_s1 \
+  --model transformer --n_head 16 --max_steps 20000
+python code/train_retrieval.py --run_name ret_v2_diff_s1 \
+  --model diff --n_head 16 --max_steps 20000
+
+<span class="c"># analysis</span>
+python code/analyze_lm.py --ckpt experiments/lm/lm_tf_s1/final.pt \
+  --out experiments/analysis/lm_tf_s1.json</div>
+          <p class="footnote" style="margin-top:12px">Hyperparameters used for the main runs are listed in the report. The code is intentionally small and dependency-light so it runs on a single GPU.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ RESULTS ============================ -->
+  <section class="section alt" id="results">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="kicker">Results</div>
+        <h2 class="section-title">What survives at our scale?</h2>
+        <p class="section-sub">We report what we measured, including the cases where the story is weaker than at 3B. The retrieval accuracy gap is large; the raw “attention mass on the answer” metric does not track it cleanly, and we say so. The paper’s scaling curves remain the headline; our small-scale result is a stress test of the mechanism, not a replacement for those curves.</p>
+      </div>
+
+      <div class="stat-row" id="result-stats" style="margin-bottom:22px">
+        <div class="stat-card reveal">
+          <div class="stat-val" id="res-val-tf">—</div>
+          <div class="stat-lab">baseline val loss</div>
+          <div class="stat-sub">WikiText-103 · 512 context</div>
+        </div>
+        <div class="stat-card reveal d1">
+          <div class="stat-val blue" id="res-val-diff">—</div>
+          <div class="stat-lab">Diff val loss</div>
+          <div class="stat-sub">same token budget</div>
+        </div>
+        <div class="stat-card reveal d2">
+          <div class="stat-val orange" id="res-acc-tf">—</div>
+          <div class="stat-lab">baseline retrieval acc</div>
+          <div class="stat-sub">N = <span id="res-acc-n">16</span> pairs</div>
+        </div>
+        <div class="stat-card reveal d3">
+          <div class="stat-val green" id="res-acc-diff">—</div>
+          <div class="stat-lab">Diff retrieval acc</div>
+          <div class="stat-sub">same examples</div>
+        </div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card wide reveal">
+          <div class="chart-head">
+            <div><div class="chart-title">Validation loss during pretraining</div><div class="chart-sub">WikiText-103 · lower is better · same data order</div></div>
+            <div class="chart-legend"><span><i class="legend-dot" style="background:#94a3b8"></i>Transformer</span><span><i class="legend-dot" style="background:#2563eb"></i>Diff Transformer</span></div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-lm-loss"></canvas></div>
+          <div class="chart-note">Both models use 29.9M parameters, 6 layers, 384 hidden, and the same tokenized WikiText-103 stream. Points are full validation-set losses evaluated without dropout.</div>
+        </div>
+
+        <div class="chart-card reveal">
+          <div class="chart-head">
+            <div><div class="chart-title">Retrieval accuracy vs. number of pairs</div><div class="chart-sub">mean ± s.d. over seeds</div></div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-retrieval-acc"></canvas></div>
+          <div class="chart-note">Synthetic key–value task. The model sees unique keys and values and must output the value paired with the final query key. Training uses a length curriculum.</div>
+        </div>
+
+        <div class="chart-card reveal d1">
+          <div class="chart-head">
+            <div><div class="chart-title">Retrieval accuracy by query depth</div><div class="chart-sub">N = 16 pairs · mean ± s.d. over seeds</div></div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-retrieval-depth"></canvas></div>
+          <div class="chart-note">Query depth is the position of the query key among the N pairs. The Diff model’s advantage in our probe is concentrated near the end of the context; the baseline is weak across depths. This is a synthetic task, not the paper’s 4K–64K setting.</div>
+        </div>
+
+        <div class="chart-card reveal">
+          <div class="chart-head">
+            <div><div class="chart-title">Activation outliers</div><div class="chart-sub">top-100 |activation| · attention logits</div></div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-outliers"></canvas></div>
+          <div class="chart-note">Largest magnitudes from the validation stream. Lower is better for quantization; the paper reports a similar ordering at 3B.</div>
+        </div>
+
+        <div class="chart-card reveal d1">
+          <div class="chart-head">
+            <div><div class="chart-title">Attention entropy</div><div class="chart-sub">effective map · lower = more concentrated</div></div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-entropy"></canvas></div>
+          <div class="chart-note">Entropy of the normalized positive part of the effective map, averaged over tokens. A standard softmax map is already a distribution.</div>
+        </div>
+
+        <div class="chart-card wide reveal">
+          <div class="chart-head">
+            <div><div class="chart-title">Position-wise negative log-likelihood</div><div class="chart-sub">cumulative average · lower is better</div></div>
+            <div class="chart-legend"><span><i class="legend-dot" style="background:#94a3b8"></i>Transformer</span><span><i class="legend-dot" style="background:#2563eb"></i>Diff Transformer</span></div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-position"></canvas></div>
+          <div class="chart-note">Per-position NLL on the validation stream, averaged cumulatively. The paper’s Figure 4 uses book-length contexts up to 64K; our context is 512 tokens.</div>
+        </div>
+
+        <div class="chart-card reveal">
+          <div class="chart-head">
+            <div><div class="chart-title">Ablations</div><div class="chart-sub">validation loss at matched 6k-step checkpoint</div></div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-ablation"></canvas></div>
+          <div class="chart-note">We vary the head-wise normalization and λ initialisation. The paper reports a similar ablation at 1.4B parameters.</div>
+        </div>
+
+        <div class="chart-card reveal d1">
+          <div class="chart-head">
+            <div><div class="chart-title">Training speed</div><div class="chart-sub">tokens / second · shared single L40</div></div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-throughput"></canvas></div>
+          <div class="chart-note">Measured in our PyTorch implementation with manual attention, both models sharing one GPU. It is an implementation-level measurement, not a kernel benchmark.</div>
+        </div>
+      </div>
+
+      <div class="reveal" style="margin-top:24px">
+        <div class="limits-grid">
+          <div class="limits-box good">
+            <h3><span class="mini">✓</span> What we can say</h3>
+            <ul id="findings-list">
+              <li>At 29.9M parameters and 98M WikiText-103 tokens, Diff reaches 3.736 validation loss versus 3.780 for the matched Transformer (single seed).</li>
+              <li>In the synthetic retrieval probe, Diff is far more accurate across seeds: 73.2% vs 7.0% at 16 pairs; two of three seeds solve every N up to 64 exactly, while the baseline stays low.</li>
+              <li>Pre-softmax outliers are lower for Diff: top attention logit 39.8 vs 63.3, top hidden-state magnitude 78.1 vs 112.9; its effective attention maps are also more concentrated.</li>
+              <li>Caveat: average raw mass on the answer at the final query does not track accuracy. Diff often learns a near-cancelling, signed map; the playground is for inspecting the arithmetic, not for ranking models.</li>
+              <li>Both models train stably at matched parameter count, and all figures are reproducible on one GPU.</li>
+            </ul>
+          </div>
+          <div class="limits-box warn">
+            <h3><span class="mini">!</span> What we cannot claim</h3>
+            <ul>
+              <li>Scaling-law advantages at 830M–13B, 1T tokens, or 64K context.</li>
+              <li>Downstream gains on hallucination, many-shot ICL, or long-context benchmarks.</li>
+              <li>A clean architectural conclusion from a single seed. We use multiple seeds for the synthetic task and report variance where we have it.</li>
+              <li>A simple “Diff attends more to the answer” reading of the raw attention weights; at our scale the signed-map behavior is a caution, not the headline.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ LIMITS ============================ -->
+  <section class="section white" id="limits">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="kicker">Reflection</div>
+        <h2 class="section-title">The mechanism is legible. The scaling story is not ours to claim.</h2>
+        <p class="section-sub">A good reproduction should tell you what it did and did not test. Here is our honest boundary.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card reveal">
+          <div class="num">30M</div>
+          <div class="label">vs. 3B+ in the paper</div>
+          <p style="margin-top:8px">We halved heads and kept the per-head dimension, so the budget comparison is fair in our set-up. But a 30M model has far less capacity to turn an architectural bias into a measurable accuracy gain.</p>
+        </div>
+        <div class="card reveal d1">
+          <div class="num">512</div>
+          <div class="label">context tokens</div>
+          <p style="margin-top:8px">Attention noise is easiest to see when contexts are long. At 512 tokens we see the mechanism, but not the 64K-length regime where the paper reports its strongest retrieval advantages.</p>
+        </div>
+        <div class="card reveal d2">
+          <div class="num">1</div>
+          <div class="label">seed for the main LM pair</div>
+          <p style="margin-top:8px">LM loss differences at this scale can be within seed noise. We ran multiple seeds for the synthetic retrieval task and report that variance explicitly. Treat single-seed LM differences with care.</p>
+        </div>
+      </div>
+      <div class="eq-card reveal" style="margin-top:22px">
+        <p style="margin:0;font-size:0.95rem;color:#475569"><strong>Why this is still useful.</strong> The paper’s contribution is a mechanism, not a single leaderboard number. A small model is a microscope: it lets us inspect which tokens receive attention, how λ moves, and whether the subtraction actually produces a sharper map. The page is built around that microscope, with the real scaling story left to the paper.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ CITATION ============================ -->
+  <section class="section alt" id="citation">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="kicker">Reference</div>
+        <h2 class="section-title">Read the original.</h2>
+        <p class="section-sub">This is an independent companion page. The paper, code, and all official results belong to the authors.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="citation-box reveal">
+          <div class="kicker" style="margin-bottom:10px">BibTeX</div>
+          <pre>@inproceedings{ye2025diff,
+  title     = {Differential Transformer},
+  author    = {Tianzhu Ye and Li Dong and Yuqing Xia and Yutao Sun and Yi Zhu and Gao Huang and Furu Wei},
+  booktitle = {The Thirteenth International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  url       = {https://arxiv.org/abs/2410.05258}
+}</pre>
+        </div>
+        <div class="citation-box reveal d1">
+          <div class="kicker" style="margin-bottom:10px">Links</div>
+          <div class="repro-list">
+            <div class="repro-item"><div class="idx">↗</div><div><h4><a href="https://arxiv.org/abs/2410.05258" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none">arXiv:2410.05258 ↗</a></h4><p>The paper (v2, April 2025).</p></div></div>
+            <div class="repro-item"><div class="idx">↗</div><div><h4><a href="https://openreview.net/forum?id=OvoCm1gGhN" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none">OpenReview ↗</a></h4><p>Reviews, discussion, and the ICLR record.</p></div></div>
+            <div class="repro-item"><div class="idx">↗</div><div><h4><a href="https://github.com/microsoft/unilm/tree/master/Diff-Transformer" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none">Official code ↗</a></h4><p>Attention modules and FlashAttention variants from Microsoft unilm.</p></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="footnote reveal" style="margin-top:22px">Course project at Xi’an Jiaotong University, 2026 · Group 54 · Wei Renze &amp; Chen Yuquan. Independent project page; not affiliated with the paper authors. Figures, diagrams, and reproduction results on this page were produced by the project team unless otherwise noted.</p>
+    </div>
+  </section>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand" href="#top" style="font-size:1rem;margin-bottom:10px"><span class="brand-mark">Δ</span><span>Differential Transformer</span></a>
+        <div class="foot-note">An independent, interactive companion to the ICLR 2025 Oral paper “Differential Transformer”. Built as a course project by Group 54 (Wei Renze &amp; Chen Yuquan) in 2026.</div>
+      </div>
+      <div class="foot-links">
+        <a href="https://arxiv.org/abs/2410.05258" target="_blank" rel="noopener">Paper</a>
+        <a href="https://github.com/microsoft/unilm/tree/master/Diff-Transformer" target="_blank" rel="noopener">Official code</a>
+        <a href="https://github.com/akawrzzby/differential-transformer-page" target="_blank" rel="noopener">Our code</a>
+        <a href="#playground">Playground</a>
+        <a href="#results">Results</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================ SCRIPTS ============================ -->
+  <script src="assets/vendor/chart.umd.min.js" defer></script>
+  <script src="assets/vendor/katex/katex.min.js" defer></script>
+  <script src="assets/vendor/katex/auto-render.min.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/charts.js" defer></script>
+  <script src="assets/js/attention-demo.js" defer></script>
+</body>
+</html>
