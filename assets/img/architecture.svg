@@ -2,25 +2,25 @@
 
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 0 L 10 5 L 0 10 z" fill="#7a869c"/>
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563"/>
   </marker>
   <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563"/>
   </marker>
   <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 0 L 10 5 L 0 10 z" fill="#059669"/>
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563"/>
   </marker>
   <style>
-    .t { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #0b1220; }
-    .m { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #5a6478; }
-    .tiny { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #7a8498; }
-    .mono { font-family: "JetBrains Mono", Consolas, monospace; }
+    .t { font-family: "Times New Roman", "SimSun", serif; fill: #111827; }
+    .m { font-family: "Times New Roman", "SimSun", serif; fill: #4b5563; }
+    .tiny { font-family: "Times New Roman", "SimSun", serif; fill: #6b7280; }
+    .mono { font-family: "Times New Roman", "SimSun", serif; }
   </style>
 </defs>
 
 <text x="30" y="28" class="tiny" font-size="10.5" font-weight="800" text-anchor="start" letter-spacing="2.2">OVERVIEW</text>
-<text x="30" y="50" class="t" font-size="16" font-weight="700" text-anchor="start">The macro architecture stays a decoder-only Transformer.</text>
-<text x="30" y="68" class="m" font-size="12.5" font-weight="500" text-anchor="start">The change is inside the attention block.</text>
+<text x="30" y="50" class="t" font-size="16" font-weight="700" text-anchor="start">Decoder-only Transformer</text>
+<text x="30" y="68" class="m" font-size="12.5" font-weight="500" text-anchor="start">The differential attention sub-layer is inside each block.</text>
 <rect x="30" y="88" width="98" height="46" rx="13" fill="#f8fafc" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
 <text x="79.0" y="109.0" class="t" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0b1220">Tokens</text>
 <text x="79.0" y="125.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">x₁ … xₙ</text>
@@ -55,23 +55,23 @@
 <line x1="258" y1="323" x2="276" y2="323" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
 <line x1="258" y1="409" x2="276" y2="409" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
 <rect x="280" y="211" width="180" height="52" rx="13" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2" opacity="1.0"/>
-<text x="370.0" y="235.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#1d4ed8">Q₁ / Q₂</text>
-<text x="370.0" y="251.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">X W_Q  ·  two sub-heads</text>
+<text x="370.0" y="235.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#111827">Q₁ / Q₂</text>
+<text x="370.0" y="251.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">X W_Q, two sub-heads</text>
 <rect x="280" y="297" width="180" height="52" rx="13" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2" opacity="1.0"/>
-<text x="370.0" y="321.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#1d4ed8">K₁ / K₂</text>
-<text x="370.0" y="337.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">X W_K  ·  two sub-heads</text>
+<text x="370.0" y="321.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#111827">K₁ / K₂</text>
+<text x="370.0" y="337.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">X W_K, two sub-heads</text>
 <rect x="280" y="383" width="180" height="52" rx="13" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.2" opacity="1.0"/>
-<text x="370.0" y="407.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#c2410c">V</text>
-<text x="370.0" y="423.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">X W_V  ·  width 2d</text>
-<line x1="460" y1="237" x2="516" y2="235" stroke="#93c5fd" stroke-width="1.3" opacity="1.0" marker-end="url(#arrow-blue)" stroke-linecap="round"/>
-<line x1="460" y1="323" x2="516" y2="310" stroke="#fdba74" stroke-width="1.3" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
-<line x1="460" y1="409" x2="736" y2="409" stroke="#fdba74" stroke-width="1.3" opacity="1.0" stroke-linecap="round"/>
-<path d="M 736 409 L 736 354 L 786 354" fill="none" stroke="#fdba74" stroke-width="1.3" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="370.0" y="407.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#111827">V</text>
+<text x="370.0" y="423.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">X W_V, width 2d</text>
+<line x1="460" y1="237" x2="516" y2="237" stroke="#6b7280" stroke-width="1.3" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<line x1="460" y1="323" x2="516" y2="323" stroke="#6b7280" stroke-width="1.3" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
+<line x1="460" y1="409" x2="736" y2="409" stroke="#6b7280" stroke-width="1.3" opacity="1.0" stroke-linecap="round"/>
+<path d="M 736 409 L 736 354 L 786 354" fill="none" stroke="#6b7280" stroke-width="1.3" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="520" y="185" width="230" height="165" rx="15" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
 <text x="635.0" y="272.5" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#0b1220"></text>
 <text x="540" y="208" class="t" font-size="12.5" font-weight="750" text-anchor="start">two softmax maps</text>
-<text x="540" y="238" class="t" font-size="10.5" font-weight="550" text-anchor="start" fill="#1d4ed8">A₁ = softmax(Q₁K₁ᵀ/√d)</text>
-<text x="540" y="318" class="t" font-size="10.5" font-weight="550" text-anchor="start" fill="#c2410c">A₂ = softmax(Q₂K₂ᵀ/√d)</text>
+<text x="540" y="238" class="t" font-size="10.5" font-weight="550" text-anchor="start" fill="#111827">A₁ = softmax(Q₁K₁ᵀ/√d)</text>
+<text x="540" y="318" class="t" font-size="10.5" font-weight="550" text-anchor="start" fill="#111827">A₂ = softmax(Q₂K₂ᵀ/√d)</text>
 <rect x="654.00" y="214.00" width="8.00" height="8.00" rx="1.4" fill="rgb(201,224,250)"/>
 <rect x="663.20" y="214.00" width="8.00" height="8.00" rx="1.4" fill="rgb(158,200,245)"/>
 <rect x="672.40" y="214.00" width="8.00" height="8.00" rx="1.4" fill="rgb(183,214,248)"/>
@@ -124,31 +124,31 @@
 <rect x="690.80" y="330.80" width="8.00" height="8.00" rx="1.4" fill="rgb(255,232,214)"/>
 <rect x="790" y="210" width="172" height="96" rx="15" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" opacity="1.0"/>
 <text x="876.0" y="263.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#0b1220"></text>
-<text x="876" y="236" class="t" font-size="14" font-weight="750" text-anchor="middle" fill="#047857">A₁ − λ A₂</text>
-<text x="876" y="258" class="mono" font-size="8.8" font-weight="500" text-anchor="middle" fill="#047857">λ = exp(λq1·λk1)</text>
-<text x="876" y="272" class="mono" font-size="8.8" font-weight="500" text-anchor="middle" fill="#047857">  − exp(λq2·λk2) + λinit</text>
+<text x="876" y="236" class="t" font-size="14" font-weight="750" text-anchor="middle" fill="#111827">A₁ − λ A₂</text>
+<text x="876" y="258" class="mono" font-size="8.8" font-weight="500" text-anchor="middle" fill="#111827">λ = exp(λq1·λk1)</text>
+<text x="876" y="272" class="mono" font-size="8.8" font-weight="500" text-anchor="middle" fill="#111827">  − exp(λq2·λk2) + λinit</text>
 <text x="876" y="292" class="tiny" font-size="8.8" font-weight="500" text-anchor="middle">learnable, shared by all heads</text>
-<line x1="750" y1="262" x2="786" y2="255" stroke="#6ee7b7" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow-green)" stroke-linecap="round"/>
+<line x1="750" y1="258" x2="786" y2="258" stroke="#6b7280" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
 <rect x="790" y="330" width="172" height="48" rx="13" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
 <text x="876.0" y="352.0" class="t" font-size="13" font-weight="700" text-anchor="middle" fill="#0b1220">⊗ V</text>
 <text x="876.0" y="368.0" class="t" font-size="9.5" font-weight="500" text-anchor="middle" fill="#667085">value width 2d</text>
-<line x1="876" y1="306" x2="876" y2="326" stroke="#6ee7b7" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow-green)" stroke-linecap="round"/>
+<line x1="876" y1="306" x2="876" y2="326" stroke="#6b7280" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
 <rect x="790" y="398" width="172" height="44" rx="13" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
 <text x="876.0" y="425.0" class="t" font-size="12" font-weight="700" text-anchor="middle" fill="#0b1220">head-wise RMSNorm</text>
 <rect x="790" y="458" width="172" height="44" rx="13" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
 <text x="876.0" y="485.0" class="t" font-size="12" font-weight="700" text-anchor="middle" fill="#0b1220">× (1 − λinit)</text>
 <rect x="790" y="518" width="172" height="44" rx="13" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.2" opacity="1.0"/>
-<text x="876.0" y="545.0" class="t" font-size="12" font-weight="700" text-anchor="middle" fill="#0b1220">Concat → W_O</text>
+<text x="876.0" y="545.0" class="t" font-size="12" font-weight="700" text-anchor="middle" fill="#0b1220">Output projection</text>
 <line x1="876" y1="378" x2="876" y2="392" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
 <line x1="876" y1="442" x2="876" y2="452" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
 <line x1="876" y1="502" x2="876" y2="512" stroke="#9aa6b8" stroke-width="1.4" opacity="1.0" marker-end="url(#arrow)" stroke-linecap="round"/>
-<text x="876" y="592" class="m" font-size="11" font-weight="600" text-anchor="middle">→ + residual</text>
-<text x="876" y="608" class="tiny" font-size="9.5" font-weight="500" text-anchor="middle">→ SwiGLU FFN → + residual</text>
+<text x="876" y="592" class="m" font-size="11" font-weight="600" text-anchor="middle">residual add</text>
+<text x="876" y="608" class="tiny" font-size="9.5" font-weight="500" text-anchor="middle">SwiGLU FFN and residual add</text>
 <rect x="40" y="474" width="430" height="112" rx="14" fill="#ffffff" stroke="#e5ebf5" stroke-width="1.2" opacity="1.0"/>
-<text x="58" y="498" class="t" font-size="12.5" font-weight="750" text-anchor="start">Why half the heads?</text>
+<text x="58" y="498" class="t" font-size="12.5" font-weight="750" text-anchor="start">Head budget</text>
 <text x="58" y="519" class="m" font-size="10.5" font-weight="500" text-anchor="start">Baseline: 2h heads, one map each.</text>
 <text x="58" y="537" class="m" font-size="10.5" font-weight="500" text-anchor="start">Diff: h heads, two maps per head.</text>
-<text x="58" y="555" class="m" font-size="10.5" font-weight="500" text-anchor="start">h differential heads ↔ 2h sub-heads; V is width 2d.</text>
+<text x="58" y="555" class="m" font-size="10.5" font-weight="500" text-anchor="start">h differential heads and 2h sub-heads; V width 2d.</text>
 <text x="58" y="573" class="m" font-size="10.5" font-weight="500" text-anchor="start">Parameters and FLOPs stay matched.</text>
 <text x="40" y="620" class="tiny" font-size="9.5" font-weight="500" text-anchor="start">Maps are illustrative; the actual training uses RMSNorm, RoPE, no bias, causal masks and SwiGLU.</text>
 </svg>
